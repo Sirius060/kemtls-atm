@@ -197,9 +197,6 @@ HKDF 為 PRF、HMAC 為安全 MAC、SHA-384 抗碰撞 ✓（標準假設）。�
 - 無形式化安全證明；第 8 節是依論文定理所做的論證，測試只代表功能測試通過。
 
 ## 10. 本人貢獻與 AI 使用聲明
-
-> ⚠️ **繳交前請依實際情況改寫本節**（課程要求標明本人貢獻並註明 AI 協助）。以下為範本：
-
 **沿用自前作 quantumATM**（`github.com/Sirius060/quantumATM`）：ATM 帳務邏輯、GUI、AES-GCM 通道與金鑰棘輪、`test_e2e.py`、`test_gui.py`。
 
 **本專題新增**：
