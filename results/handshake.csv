@@ -1,0 +1,5 @@
+mode,n,bytes_client_to_server,bytes_server_to_client,bytes_total,server_cpu_median_us,server_cpu_p95_us,client_cpu_median_us,client_cpu_p95_us,local_roundtrip_median_us,local_roundtrip_p95_us
+sig,1000,1222,6353,7575,601.1,1136.0,599.0,838.2,1514.5,2096.4
+sig-pdk,1000,1222,4401,5623,578.5,1084.1,614.7,837.7,1495.3,2110.8
+kemtls,1000,2362,2328,4690,484.1,761.3,669.9,963.6,1366.6,1690.4
+kemtls-pdk,1000,2310,1140,3450,376.6,517.8,604.7,913.0,1265.6,1536.6

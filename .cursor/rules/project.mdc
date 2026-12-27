@@ -1,0 +1,13 @@
+---
+description: KEMTLS-ATM 專案規則（高等密碼學期末專題）
+alwaysApply: true
+---
+
+- 動手前先讀 `AGENTS.md`，依第 3 節只開需要的檔案。
+- 這是期末專題：論文是 KEMTLS（Schwabe–Stebila–Wiggers, ACM CCS 2020）與 KEMTLS-PDK（ESORICS 2021）。
+  協定流程以 `handshakes.py` 檔頭為準，與論文的差異寫在 `README.md`「與論文的差異」，改協定時兩處一起改。
+- 改完一定要跑：`python -m unittest discover -v tests`；動到 `bench/` 要跑 `python bench/run_bench.py --quick`。
+- 報告、README、影片裡的數字只能來自 `results/*.csv`；重跑實驗後要同步更新 README 的結果表。
+- 安全性用語：測試通過只能寫「功能測試通過」，不能寫「已證明安全」；本實作沒有形式化證明。
+- 不要提交 `server_identity.key`、`known_servers.json`、任何 `*.pem`／`*.key`。
+- 註解與文件用繁體中文；識別字與 commit 訊息用英文。
