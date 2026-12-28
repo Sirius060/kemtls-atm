@@ -26,9 +26,9 @@ ATM 與銀行主機之間的握手若用簽章認證伺服器，每次連線都�
 - **主論文**：P. Schwabe, D. Stebila, T. Wiggers. *Post-Quantum TLS Without Handshake Signatures.* ACM CCS 2020.
   [doi:10.1145/3372297.3423350](https://doi.org/10.1145/3372297.3423350)（完整版：[ePrint 2020/534](https://eprint.iacr.org/2020/534)）
 - P. Schwabe, D. Stebila, T. Wiggers. *More Efficient Post-quantum KEMTLS with Pre-distributed Public Keys.* ESORICS 2021.
-  [doi:10.1007/978-3-030-88418-5_1](https://doi.org/10.1007/978-3-030-88418-5_1)
+  [doi:10.1007/978-3-030-88418-5_1](https://doi.org/10.1007/978-3-030-88418-5_1)（免費版：[ePrint 2021/779](https://eprint.iacr.org/2021/779)）
 - C. Paquin, D. Stebila, G. Tamvada. *Benchmarking Post-quantum Cryptography in TLS.* PQCrypto 2020.
-  [doi:10.1007/978-3-030-44223-1_5](https://doi.org/10.1007/978-3-030-44223-1_5)（網路模擬實驗方法）
+  [doi:10.1007/978-3-030-44223-1_5](https://doi.org/10.1007/978-3-030-44223-1_5)（網路模擬實驗方法；免費版：[ePrint 2019/1447](https://eprint.iacr.org/2019/1447)）
 - NIST FIPS 203（ML-KEM）、FIPS 204（ML-DSA）。
 
 ## 3. 系統架構
@@ -208,4 +208,4 @@ HKDF 為 PRF、HMAC 為安全 MAC、SHA-384 抗碰撞 ✓（標準假設）。�
 - `tests/test_handshakes.py`：冒充、竄改、重放與認證狀態的測試。
 - `bench/`：效能實驗、網路模擬器、繪圖與示範程式；`results/`：實驗數據與測試紀錄。
 
-**作者與 AI 的分工**：本人負責選定題目、確認協定設計、執行實驗、解讀結果及撰寫報告。Anthropic Claude 協助討論選題、撰寫程式與測試、整理文獻及草擬初稿。第 7 節的量測數據由本人在自己的電腦上執行本專案的程式取得（環境見 `results/env.txt`）。
+**作者與 AI 的分工**：本人負責選定題目、確認協定設計、執行實驗、解讀結果及撰寫報告。Anthropic Claude 協助討論選題、撰寫程式與測試、整理文獻、草擬報告初稿與影片講稿，以及校訂文字和版面。OpenAI ChatGPT 協助核對參考文獻。第 7 節的量測數據由本人在自己的電腦上執行本專案的程式取得（環境見 `results/env.txt`）。
