@@ -6,7 +6,8 @@
 以 ML-DSA 簽章認證（TLS 1.3 的作法）、以 ML-KEM 隱式認證（KEMTLS），以及兩者在
 「ATM 事先持有伺服器公鑰」情境下的變體，量測流量、運算與網路延遲，並做攻擊測試與安全分析。
 
-> ⚠️ 教學／研究用途。測試通過代表「功能測試通過」，**不代表已證明具備安全性**。
+> ⚠️ 教學／研究用途。測試通過代表「功能測試通過」，**不代表已證明具備安全性**；本實作沒有形式化證明。
+
 - **作者**：洪紹恩（逢甲大學 資通安全碩士學位學程）
 - **報告**：（待補：PDF 連結）
 - **影片**：（待補：YouTube 連結）
@@ -46,7 +47,7 @@ bench/：效能實驗、網路模擬器、圖表、影片示範      tests/：�
 | `protocol.py` | 封包框架、HKDF 金鑰推導、ML-KEM/ML-DSA 包裝、伺服器長期金鑰、AES-256-GCM 通道（含 ServerFinished 延遲驗證） |
 | `server_mlkem.py` / `atm_client.py` / `client_mlkem.py` / `bank.py` / `wire.py` | ATM 應用（沿用前作 quantumATM，改接新握手） |
 | `tests/test_handshakes.py` | 四種模式的冒充、竄改、重放測試 |
-| `bench/run_bench.py` | 效能實驗；`bench/link_emulator.py` 網路模擬；`bench/plot_results.py` 畫圖；`bench/demo.py` 影片示範 |
+| `bench/run_bench.py` | 效能實驗；`bench/link_emulator.py` 網路模擬；`bench/plot_results.py` 畫圖；`bench/demo.py` 四種握手與攻擊示範；`bench/demo_forward_secrecy.py` 前向安全情境 |
 
 ## 4. 方法：四種握手
 
@@ -102,9 +103,11 @@ python bench/plot_results.py                   # 產生 results/fig_*.png
 |---|---|---|
 | `ModeTest` | 四種模式都能握手、雙方金鑰一致、完成登入與查詢；KEMTLS 在收到 SF 前 `server_authenticated == False` | 通過 |
 | `ImpersonationTest` | 冒充者持有真伺服器的**公鑰**但沒有私鑰 | A/A'：簽章驗證失敗；B：SF 驗證失敗，且冒充者解不開客戶端已送出的資料；C：SF 驗證失敗 |
-| `TamperTest` | 對每個握手封包的多個位元逐一翻轉 | 全部中斷連線 |
+| `TamperTest` | 四種模式共 10 則握手訊息，每則挑 5 個位置各翻轉 1 個位元，共 50 個子案例 | 全部中斷連線 |
 | `TamperTest` | 錄下整段客戶端流量，重放給新的伺服器連線 | 伺服器拒絕（金鑰不同，CF 或資料解密失敗） |
 | `test_e2e.py` | 前作的交易、輸入驗證、PIN 鎖定、封包竄改／重放、並發、逾時、連線上限 | 通過 |
+
+作者在 Windows 上的完整測試輸出見 [`results/test_log.txt`](results/test_log.txt)，兩支示範程式的輸出見 [`results/demo_log.txt`](results/demo_log.txt)。
 
 ## 7. 實驗結果
 
@@ -123,7 +126,7 @@ python bench/plot_results.py                   # 產生 results/fig_*.png
 
 **7.2 握手流量與計算時間**（`results/handshake.csv`，各 1,000 次，四種模式每輪隨機順序交錯量測；圖 `results/fig_handshake.png`）
 
-計算時間 = 經過時間 − 等待接收的時間。Windows 的執行緒 CPU 計時器約 15.6 ms 才更新一次，量不到不足 1 ms 的握手，
+計算時間（報告稱為「握手活動時間」）= 經過時間 − 等待接收的時間。Windows 的執行緒 CPU 計時器約 15.6 ms 才更新一次，量不到不足 1 ms 的握手，
 所以不用 CPU 時間（`env.txt` 的 `handshake_timer active`；在 Linux/macOS 上執行時則量執行緒 CPU 時間）。
 
 | 模式 | C→S (B) | S→C (B) | 總計 (B) | 伺服器計算時間 中位數 / p95 (µs) | 客戶端計算時間 中位數 / p95 (µs) |
@@ -197,14 +200,12 @@ HKDF 為 PRF、HMAC 為安全 MAC、SHA-384 抗碰撞 ✓（標準假設）。�
 - 無形式化安全證明；第 8 節是依論文定理所做的論證，測試只代表功能測試通過。
 
 ## 10. 本人貢獻與 AI 使用聲明
-**沿用自前作 quantumATM**（`github.com/Sirius060/quantumATM`）：ATM 帳務邏輯、GUI、AES-GCM 通道與金鑰棘輪、`test_e2e.py`、`test_gui.py`。
 
-**本專題新增**：
-- `handshakes.py`：KEMTLS（模式 B）與 KEMTLS-PDK（模式 C）握手，以及簽章對照組 A / A'；同一伺服器同時支援四種模式。
-- `protocol.py`：改用 `cryptography` 內建的 ML-KEM-768 / ML-DSA-65（原本是純 Python 套件），伺服器同時持有簽章與 KEM 長期金鑰；通道支援 ServerFinished 延遲驗證。
-- `tests/test_handshakes.py`：冒充、逐位元竄改、重放測試。
-- `bench/`：效能實驗、使用者空間網路模擬器、圖表、示範腳本；`results/`：實驗數據。
-- 本 README 的安全分析與限制。
+**前作與本次工作**：本專題沿用 [quantumATM](https://github.com/Sirius060/quantumATM) 的帳務邏輯、圖形介面、AES-GCM 通道、金鑰鏈及部分測試（`test_e2e.py`、`test_gui.py`），並將其簽章握手改寫為模式 A。本次新增：
 
-**AI 使用聲明**：本專題的程式碼、測試與文件在 Anthropic 的 Claude 協助下撰寫，本人負責題目選定、協定設計確認、實驗執行與結果解讀、報告撰寫。
-所有實驗數據由本 repo 的腳本實際執行產生（`results/env.txt` 記錄執行環境）。
+- `handshakes.py`：A'、B（KEMTLS）、C（KEMTLS-PDK）三種握手，並讓同一伺服器同時支援四種模式。
+- `protocol.py`：改用 `cryptography` 內建的 ML-KEM-768／ML-DSA-65（前作使用純 Python 套件），伺服器同時持有簽章與 KEM 長期金鑰，通道支援延後驗證 ServerFinished。
+- `tests/test_handshakes.py`：冒充、竄改、重放與認證狀態的測試。
+- `bench/`：效能實驗、網路模擬器、繪圖與示範程式；`results/`：實驗數據與測試紀錄。
+
+**作者與 AI 的分工**：本人負責選定題目、確認協定設計、執行實驗、解讀結果及撰寫報告。Anthropic Claude 協助討論選題、撰寫程式與測試、整理文獻及草擬初稿。OpenAI ChatGPT 協助核對程式與實驗紀錄、校訂文字及整理版面。第 7 節的量測數據由本人在自己的電腦上執行本專案的程式取得（環境見 `results/env.txt`）。

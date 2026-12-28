@@ -1,0 +1,37 @@
+test_modules_follow_the_rules (test_architecture.ArchitectureTest.test_modules_follow_the_rules) ... ok
+test_basic_flow (test_e2e.E2ETest.test_basic_flow) ... ok
+test_concurrent_transfers_conserve_money (test_e2e.E2ETest.test_concurrent_transfers_conserve_money) ... ok
+test_corrupt_identity_file_is_reported (test_e2e.E2ETest.test_corrupt_identity_file_is_reported) ... ok
+test_input_parsing (test_e2e.E2ETest.test_input_parsing) ... ok
+test_known_servers_detects_key_change (test_e2e.E2ETest.test_known_servers_detects_key_change) ... ok
+test_pin_lockout_and_expiry (test_e2e.E2ETest.test_pin_lockout_and_expiry) ... ok
+test_rejects_bad_requests (test_e2e.E2ETest.test_rejects_bad_requests) ... ok
+test_replay_is_rejected (test_e2e.E2ETest.test_replay_is_rejected) ... 127.0.0.1:54541 協定錯誤：訊息驗證失敗（遭竄改、重放或順序錯誤）
+ok
+test_requires_login (test_e2e.E2ETest.test_requires_login) ... ok
+test_tampered_frame_is_rejected (test_e2e.E2ETest.test_tampered_frame_is_rejected) ... 127.0.0.1:54543 協定錯誤：訊息驗證失敗（遭竄改、重放或順序錯誤）
+ok
+test_connection_limit_and_slot_release (test_e2e.ServerLimitsTest.test_connection_limit_and_slot_release) ... 127.0.0.1:54547 連線數已達上限，拒絕連線
+ok
+test_silent_client_is_dropped (test_e2e.ServerLimitsTest.test_silent_client_is_dropped) ... ok
+test_changed_server_key_is_refused (test_gui.GuiFlowTest.test_changed_server_key_is_refused) ... ok
+test_declining_fingerprint_does_not_send_pin (test_gui.GuiFlowTest.test_declining_fingerprint_does_not_send_pin) ... ok
+test_first_connect_trust_then_login_and_transactions (test_gui.GuiFlowTest.test_first_connect_trust_then_login_and_transactions) ... ok
+test_logout_and_login_again (test_gui.GuiFlowTest.test_logout_and_login_again) ... ok
+test_server_drop_returns_to_login_screen (test_gui.GuiFlowTest.test_server_drop_returns_to_login_screen) ... ok
+test_wrong_pin_then_retry (test_gui.GuiFlowTest.test_wrong_pin_then_retry) ... ok
+test_impostor_with_real_public_key_is_rejected (test_handshakes.ImpersonationTest.test_impostor_with_real_public_key_is_rejected) ... ok
+test_kemtls_impostor_fails_server_finished_and_cannot_read_data (test_handshakes.ImpersonationTest.test_kemtls_impostor_fails_server_finished_and_cannot_read_data)
+KEMTLS 隱式認證：客戶端可能先送出資料，但冒充者解不開；之後 ServerFinished 會失敗。 ... ok
+test_bank_flow_in_every_mode (test_handshakes.ModeTest.test_bank_flow_in_every_mode) ... ok
+test_each_mode_completes_and_agrees_on_keys (test_handshakes.ModeTest.test_each_mode_completes_and_agrees_on_keys) ... ok
+test_kemtls_server_is_explicitly_authenticated_only_after_server_finished (test_handshakes.ModeTest.test_kemtls_server_is_explicitly_authenticated_only_after_server_finished) ... ok
+test_pdk_modes_require_a_pinned_key (test_handshakes.ModeTest.test_pdk_modes_require_a_pinned_key) ... ok
+test_flipping_a_bit_in_every_handshake_frame_breaks_the_session (test_handshakes.TamperTest.test_flipping_a_bit_in_every_handshake_frame_breaks_the_session)
+10 則握手訊息，每則挑 5 個位置，各翻轉 1 個位元，共 50 個子案例。 ... ok
+test_replayed_client_flights_are_rejected_by_a_fresh_server (test_handshakes.TamperTest.test_replayed_client_flights_are_rejected_by_a_fresh_server) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 13.619s
+
+OK

@@ -11,11 +11,13 @@ import unittest
 
 import wire
 from atm_client import ATMSession
-from handshakes import MODES, NEEDS_PINNED, client_handshake, server_handshake
+from handshakes import HELLO_LEN, MODES, NEEDS_PINNED, client_handshake, server_handshake
 from protocol import (
     CT_LEN,
     EK_LEN,
     MAC_LEN,
+    SIG_LEN,
+    SIG_PK_LEN,
     ProtocolError,
     ServerIdentity,
     finished_mac,
@@ -64,25 +66,28 @@ def echo_server(identity):
 
 
 class Relay:
-    """中間人：轉送兩端的封包，可指定翻轉第 n 個封包的一個位元，或記錄封包。"""
+    """中間人：轉送兩端的封包，可指定翻轉某個方向第 n 個封包的一個位元，或記錄封包。"""
 
     def __init__(self, a, b, flip=None, bit=0):
         self.frames = []  # (方向, 內容)
-        self.flip, self.bit, self.count = flip, bit, 0
+        self.flip, self.bit = flip, bit  # flip = (方向, 該方向的第幾個封包，從 0 起算)
+        self.flipped_len = None  # 實際被翻轉的封包長度，供測試確認改到的是哪一則訊息
         self.lock = threading.Lock()
         for src, dst, name in ((a, b, "c2s"), (b, a, "s2c")):
             threading.Thread(target=self._pump, args=(src, dst, name), daemon=True).start()
 
     def _pump(self, src, dst, name):
+        nth = 0
         try:
             while True:
                 frame = recv_frame(src)
                 with self.lock:
-                    idx, self.count = self.count, self.count + 1
                     self.frames.append((name, frame))
-                if idx == self.flip:
+                if (name, nth) == self.flip:
+                    self.flipped_len = len(frame)
                     pos = self.bit % len(frame)
                     frame = frame[:pos] + bytes([frame[pos] ^ 1]) + frame[pos + 1:]
+                nth += 1
                 send_frame(dst, frame)
         except (OSError, ConnectionError, ProtocolError):
             for s in (src, dst):
@@ -198,20 +203,32 @@ class ImpersonationTest(unittest.TestCase):
         c.close()
 
 
+# 每種模式的全部握手訊息：(方向, 該方向的第幾個封包, 長度)，共 10 則。
+# kemtls 的 ServerFinished 與 ATM 的第一則資料會同時在路上，到達順序不固定，所以用「方向＋順序」指定。
+HANDSHAKE_FRAMES = {
+    "sig": [("c2s", 0, HELLO_LEN), ("s2c", 0, CT_LEN + SIG_PK_LEN + SIG_LEN)],
+    "sig-pdk": [("c2s", 0, HELLO_LEN), ("s2c", 0, CT_LEN + SIG_LEN)],
+    "kemtls": [("c2s", 0, HELLO_LEN), ("s2c", 0, CT_LEN + EK_LEN),
+               ("c2s", 1, CT_LEN + MAC_LEN), ("s2c", 1, MAC_LEN)],
+    "kemtls-pdk": [("c2s", 0, HELLO_LEN + CT_LEN), ("s2c", 0, CT_LEN + MAC_LEN)],
+}
+
+
 class TamperTest(unittest.TestCase):
-    def test_flipping_any_bit_of_any_handshake_frame_breaks_the_session(self):
-        handshake_frames = {"sig": 2, "sig-pdk": 2, "kemtls": 4, "kemtls-pdk": 2}
-        for mode, n in handshake_frames.items():
-            for idx in range(n):
-                for bit in (0, 1, 37, 1500, 4000):
-                    with self.subTest(mode=mode, frame=idx, bit=bit):
+    def test_flipping_a_bit_in_every_handshake_frame_breaks_the_session(self):
+        """10 則握手訊息，每則挑 5 個位置，各翻轉 1 個位元，共 50 個子案例。"""
+        for mode, frames in HANDSHAKE_FRAMES.items():
+            for direction, nth, length in frames:
+                for pos in (0, 1, 37, 1500, 4000):
+                    with self.subTest(mode=mode, direction=direction, nth=nth, pos=pos):
                         c, r1 = socket.socketpair()
                         r2, s = socket.socketpair()
                         run_server(s, echo_server(IDENTITY))
-                        Relay(r1, r2, flip=idx, bit=bit)
+                        relay = Relay(r1, r2, flip=(direction, nth), bit=pos)
                         with self.assertRaises(FAIL):
                             client_exchange(c, mode, pinned_for(mode))
                         c.close()
+                        self.assertEqual(relay.flipped_len, length, "沒有改到預期的握手訊息")
 
     def test_replayed_client_flights_are_rejected_by_a_fresh_server(self):
         for mode in MODES:
