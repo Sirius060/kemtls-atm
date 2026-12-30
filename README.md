@@ -10,7 +10,7 @@
 
 - **作者**：洪紹恩（逢甲大學 資通安全碩士學位學程）
 - **報告**：[KEMTLS 期末報告（PDF，10 頁）](docs/KEMTLS_report.pdf)
-- **影片**：（待補：YouTube 連結）
+- **影片**：(https://youtu.be/Kf3jhCks9Ts)
 
 ## 1. 研究目的
 
